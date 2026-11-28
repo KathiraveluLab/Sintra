@@ -5,11 +5,11 @@ import yaml
 import argparse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 from dotenv import load_dotenv
 from ripe.atlas.cousteau import (
     Ping, Traceroute, AtlasCreateRequest, AtlasResultsRequest,
-    AtlasSource
+    AtlasSource, AtlasStopRequest
 )
 from measurement_client.logger import logger
 from measurement_client.processors import (
@@ -181,41 +181,52 @@ class SintraMeasurementClient:
 
         logger.info(f"Measurement creation complete: {successful_count} successful, {failed_count} failed")
 
-    def _create_single_measurement(self, measurement_config: Dict[str, Any], index: int) -> bool:
+    def create_measurement(
+        self,
+        measurement_config: Dict[str, Any],
+        start_delay_seconds: int = 30,
+        duration_minutes: Optional[int] = None,
+    ) -> Optional[int]:
+        """Create a single RIPE Atlas measurement and return its measurement ID (or None)."""
+        if not self.api_key:
+            raise ValueError("RIPE_ATLAS_API_KEY is required to create RIPE Atlas measurements")
+
         try:
-            # Extract and validate measurement parameters
             measurement_type = measurement_config.get('type', 'ping').lower()
             target = measurement_config.get('target')
-            
             if not target:
-                logger.warning(f"Measurement {index}: No target specified. Skipping...")
-                return False
-            
-            # Create the measurement object
+                logger.warning("Measurement config missing target. Skipping...")
+                return None
+
             measurement = self._create_measurement_object(measurement_config, measurement_type, target)
             if not measurement:
-                return False
-            
-            # Create source configuration
+                return None
+
             source = self._create_source_configuration(measurement_config)
             if not source:
-                return False
-            
-            # Set timing parameters
-            start_time = datetime.now(timezone.utc) + timedelta(minutes=1)
-            duration_hours = measurement_config.get('duration_hours', 1)
-            stop_time = start_time + timedelta(hours=duration_hours)
+                return None
 
-            # Create the Atlas request
-            atlas_request = AtlasCreateRequest(
-                start_time=start_time,
-                stop_time=stop_time,
-                key=self.api_key,
-                measurements=[measurement],
-                sources=[source]
-            )
-            
-            # Execute the measurement creation
+            start_time = datetime.now(timezone.utc) + timedelta(seconds=max(0, int(start_delay_seconds)))
+            is_oneoff = bool(measurement_config.get('is_oneoff', False))
+
+            request_kwargs: Dict[str, Any] = {
+                "start_time": start_time,
+                "key": self.api_key,
+                "measurements": [measurement],
+                "sources": [source],
+                "is_oneoff": is_oneoff,
+            }
+            if not is_oneoff:
+                if duration_minutes is not None:
+                    stop_time = start_time + timedelta(minutes=max(1, int(duration_minutes)))
+                elif measurement_config.get('duration_minutes') is not None:
+                    stop_time = start_time + timedelta(minutes=max(1, int(measurement_config['duration_minutes'])))
+                else:
+                    duration_hours = measurement_config.get('duration_hours', 1)
+                    stop_time = start_time + timedelta(hours=duration_hours)
+                request_kwargs["stop_time"] = stop_time
+
+            atlas_request = AtlasCreateRequest(**request_kwargs)
             is_success, response = atlas_request.create()
 
             if is_success:
@@ -223,14 +234,69 @@ class SintraMeasurementClient:
                 if measurement_id:
                     logger.info(f"Created {measurement_type} measurement {measurement_id} for {target}")
                     self._save_measurement_info(measurement_id, measurement_config, target)
-                    return True
-                else:
-                    logger.error(f"Measurement created for {target}, but failed to extract measurement ID")
-                    return False
+                    return int(measurement_id)
+                logger.error(f"Measurement created for {target}, but failed to extract measurement ID")
+                return None
+
+            logger.error(f"Failed to create measurement for {target}: {response}")
+            return None
+        except Exception as e:
+            logger.error(f"Exception in create_measurement: {e}")
+            return None
+
+    def stop_measurement(self, measurement_id: int) -> Tuple[bool, Any]:
+        """Stop an ongoing RIPE Atlas measurement using AtlasStopRequest."""
+        if not self.api_key:
+            raise ValueError("RIPE_ATLAS_API_KEY is required to stop RIPE Atlas measurements")
+        try:
+            stop_req = AtlasStopRequest(msm_id=int(measurement_id), key=self.api_key)
+            is_success, response = stop_req.create()
+            if is_success:
+                logger.info(f"Stopped RIPE Atlas measurement {measurement_id}")
             else:
-                logger.error(f"Failed to create measurement for {target}: {response}")
+                logger.error(f"Failed to stop measurement {measurement_id}: {response}")
+            return bool(is_success), response
+        except Exception as e:
+            logger.error(f"Exception stopping measurement {measurement_id}: {e}")
+            return False, str(e)
+
+    def wait_for_measurement_results(
+        self,
+        measurement_id: int,
+        min_results: int = 1,
+        timeout_seconds: int = 180,
+        poll_interval_seconds: int = 10,
+    ) -> List[Dict[str, Any]]:
+        """Poll RIPE Atlas until at least `min_results` raw results arrive or timeout expires."""
+        deadline = time.monotonic() + max(1, int(timeout_seconds))
+        latest: List[Dict[str, Any]] = []
+        while time.monotonic() < deadline:
+            is_success, results = AtlasResultsRequest(msm_id=int(measurement_id)).create()
+            if is_success and isinstance(results, list):
+                latest = results
+                if len(latest) >= min_results:
+                    logger.info(
+                        f"Measurement {measurement_id}: collected {len(latest)} live result(s)"
+                    )
+                    return latest
+            remaining = int(max(0.0, deadline - time.monotonic()))
+            logger.info(
+                f"Waiting for live results on measurement {measurement_id} "
+                f"({len(latest)}/{min_results} received, {remaining}s remaining)..."
+            )
+            if remaining <= 0:
+                break
+            time.sleep(min(poll_interval_seconds, remaining))
+        return latest
+
+    def _create_single_measurement(self, measurement_config: Dict[str, Any], index: int) -> bool:
+        try:
+            target = measurement_config.get('target')
+            if not target:
+                logger.warning(f"Measurement {index}: No target specified. Skipping...")
                 return False
-                
+            msm_id = self.create_measurement(measurement_config, start_delay_seconds=60)
+            return msm_id is not None
         except Exception as e:
             logger.error(f"Exception in _create_single_measurement: {e}")
             return False

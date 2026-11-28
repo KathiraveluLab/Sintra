@@ -1,0 +1,150 @@
+{
+  "measurement_id": 245665500,
+  "measurement_type": "ping",
+  "target": "94.136.2.190",
+  "description": "Sintra live ping experiment to 94.136.2.190",
+  "fetched_at": "2026-11-28T22:51:51.109408Z",
+  "results_count": 2,
+  "summary": {
+    "total_probes": 2,
+    "total_results": 2,
+    "time_range": {
+      "start": 1795906264,
+      "end": 1795906281
+    }
+  },
+  "results": [
+    {
+      "measurement_type": "ping",
+      "measurement_id": 245665500,
+      "probe_id": 1010154,
+      "probe_country": "Spain",
+      "probe_country_code": "ES",
+      "probe_asn": 3352,
+      "probe_latitude": null,
+      "probe_longitude": null,
+      "distance_km": null,
+      "source_address": "79.144.127.44",
+      "target_address": "94.136.2.190",
+      "target_name": "94.136.2.190",
+      "timestamp": "2026-11-28T22:51:04Z",
+      "firmware_version": 5130,
+      "protocol": "ICMP",
+      "address_family": 4,
+      "latency_stats": {
+        "rtts": [
+          50.237366,
+          49.453511,
+          49.612809
+        ],
+        "avg": 49.767895333333335,
+        "min": 49.453511,
+        "max": 50.237366,
+        "median": 49.612809,
+        "p95": 50.1749103,
+        "p99": 50.22487486
+      },
+      "samples": [
+        {
+          "timestamp": 1795906264,
+          "avg_rtt": 49.767895333333335,
+          "min_rtt": 49.453511,
+          "max_rtt": 50.237366,
+          "packet_loss_percentage": 0.0
+        }
+      ],
+      "packet_loss_percentage": 0.0,
+      "packets_sent": 3,
+      "packets_received": 3
+    },
+    {
+      "measurement_type": "ping",
+      "measurement_id": 245665500,
+      "probe_id": 1014281,
+      "probe_country": "Sweden",
+      "probe_country_code": "SE",
+      "probe_asn": 215960,
+      "probe_latitude": null,
+      "probe_longitude": null,
+      "distance_km": null,
+      "source_address": "195.72.60.71",
+      "target_address": "94.136.2.190",
+      "target_name": "94.136.2.190",
+      "timestamp": "2026-11-28T22:51:21Z",
+      "firmware_version": 5130,
+      "protocol": "ICMP",
+      "address_family": 4,
+      "latency_stats": {
+        "rtts": [
+          36.236013,
+          36.134442,
+          36.36804
+        ],
+        "avg": 36.246165,
+        "min": 36.134442,
+        "max": 36.36804,
+        "median": 36.236013,
+        "p95": 36.3548373,
+        "p99": 36.36539946
+      },
+      "samples": [
+        {
+          "timestamp": 1795906281,
+          "avg_rtt": 36.246165,
+          "min_rtt": 36.134442,
+          "max_rtt": 36.36804,
+          "packet_loss_percentage": 0.0
+        }
+      ],
+      "packet_loss_percentage": 0.0,
+      "packets_sent": 3,
+      "packets_received": 3
+    }
+  ],
+  "regional_analysis": {
+    "summary": {
+      "total_countries": 2,
+      "total_probes_analyzed": 2,
+      "countries": [
+        "Spain",
+        "Sweden"
+      ]
+    },
+    "by_country": {
+      "Spain": {
+        "probe_count": 1,
+        "ping_probe_count": 1,
+        "traceroute_probe_count": 0,
+        "ping_stats": {
+          "median_latency": 49.767895333333335,
+          "mean_latency": 49.767895333333335,
+          "min_latency": 49.767895333333335,
+          "max_latency": 49.767895333333335,
+          "p95_latency": 49.767895333333335,
+          "p99_latency": 49.767895333333335,
+          "avg_packet_loss": 0.0,
+          "max_packet_loss": 0.0,
+          "avg_jitter": 0.41430181431697183,
+          "max_jitter": 0.41430181431697183
+        }
+      },
+      "Sweden": {
+        "probe_count": 1,
+        "ping_probe_count": 1,
+        "traceroute_probe_count": 0,
+        "ping_stats": {
+          "median_latency": 36.246165,
+          "mean_latency": 36.246165,
+          "min_latency": 36.246165,
+          "max_latency": 36.246165,
+          "p95_latency": 36.246165,
+          "p99_latency": 36.246165,
+          "avg_packet_loss": 0.0,
+          "max_packet_loss": 0.0,
+          "avg_jitter": 0.11712943152342233,
+          "max_jitter": 0.11712943152342233
+        }
+      }
+    }
+  }
+}

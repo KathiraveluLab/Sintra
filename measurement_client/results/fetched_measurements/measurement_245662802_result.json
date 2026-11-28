@@ -1,0 +1,401 @@
+{
+  "measurement_id": 245662802,
+  "measurement_type": "ping",
+  "target": "94.136.2.190",
+  "description": "Sintra live ping experiment to 94.136.2.190",
+  "fetched_at": "2026-11-28T22:44:46.132044Z",
+  "results_count": 22,
+  "summary": {
+    "total_probes": 3,
+    "total_results": 22,
+    "time_range": {
+      "start": 1795905394,
+      "end": 1795905820
+    }
+  },
+  "results": [
+    {
+      "measurement_type": "ping",
+      "measurement_id": 245662802,
+      "probe_id": 1010692,
+      "probe_country": "United States",
+      "probe_country_code": "US",
+      "probe_asn": 62564,
+      "probe_latitude": null,
+      "probe_longitude": null,
+      "distance_km": null,
+      "source_address": "23.230.253.208",
+      "target_address": "94.136.2.190",
+      "target_name": "94.136.2.190",
+      "timestamp": "2026-11-28T22:36:38Z",
+      "firmware_version": 5130,
+      "protocol": "ICMP",
+      "address_family": 4,
+      "latency_stats": {
+        "rtts": [
+          140.925434,
+          140.676554,
+          140.795417,
+          140.776494,
+          140.800367,
+          140.690743,
+          140.875798,
+          140.894224,
+          140.979956,
+          140.885829,
+          140.884285,
+          140.81259,
+          140.968464,
+          140.747297,
+          140.793485,
+          140.691172,
+          140.738051,
+          141.495948,
+          140.734844,
+          140.714715,
+          140.713152
+        ],
+        "avg": 140.83784852380953,
+        "min": 140.676554,
+        "max": 141.495948,
+        "median": 140.795417,
+        "p95": 140.979956,
+        "p99": 141.3927496
+      },
+      "samples": [
+        {
+          "timestamp": 1795905398,
+          "avg_rtt": 140.799135,
+          "min_rtt": 140.676554,
+          "max_rtt": 140.925434,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905454,
+          "avg_rtt": 140.755868,
+          "min_rtt": 140.690743,
+          "max_rtt": 140.800367,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905509,
+          "avg_rtt": 140.91665933333334,
+          "min_rtt": 140.875798,
+          "max_rtt": 140.979956,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905569,
+          "avg_rtt": 140.86090133333335,
+          "min_rtt": 140.81259,
+          "max_rtt": 140.885829,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905630,
+          "avg_rtt": 140.83641533333335,
+          "min_rtt": 140.747297,
+          "max_rtt": 140.968464,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905691,
+          "avg_rtt": 140.975057,
+          "min_rtt": 140.691172,
+          "max_rtt": 141.495948,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905754,
+          "avg_rtt": 140.7209036666667,
+          "min_rtt": 140.713152,
+          "max_rtt": 140.734844,
+          "packet_loss_percentage": 0.0
+        }
+      ],
+      "packet_loss_percentage": 0.0,
+      "packets_sent": 21,
+      "packets_received": 21
+    },
+    {
+      "measurement_type": "ping",
+      "measurement_id": 245662802,
+      "probe_id": 1015909,
+      "probe_country": "Argentina",
+      "probe_country_code": "AR",
+      "probe_asn": 27983,
+      "probe_latitude": null,
+      "probe_longitude": null,
+      "distance_km": null,
+      "source_address": "179.62.80.11",
+      "target_address": "94.136.2.190",
+      "target_name": "94.136.2.190",
+      "timestamp": "2026-11-28T22:36:48Z",
+      "firmware_version": 5120,
+      "protocol": "ICMP",
+      "address_family": 4,
+      "latency_stats": {
+        "rtts": [
+          277.900458,
+          277.853725,
+          277.829295,
+          277.851031,
+          277.738553,
+          277.785724,
+          278.04687,
+          277.917465,
+          277.907704,
+          277.797196,
+          277.92502,
+          278.194978,
+          278.072324,
+          277.849964,
+          277.790878,
+          277.887582,
+          277.836762,
+          277.797571,
+          277.796053,
+          277.869518,
+          277.850099
+        ],
+        "avg": 277.8808938095238,
+        "min": 277.738553,
+        "max": 278.194978,
+        "median": 277.851031,
+        "p95": 278.072324,
+        "p99": 278.1704472
+      },
+      "samples": [
+        {
+          "timestamp": 1795905408,
+          "avg_rtt": 277.8611593333333,
+          "min_rtt": 277.829295,
+          "max_rtt": 277.900458,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905467,
+          "avg_rtt": 277.7917693333333,
+          "min_rtt": 277.738553,
+          "max_rtt": 277.851031,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905528,
+          "avg_rtt": 277.95734633333336,
+          "min_rtt": 277.907704,
+          "max_rtt": 278.04687,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905595,
+          "avg_rtt": 277.972398,
+          "min_rtt": 277.797196,
+          "max_rtt": 278.194978,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905645,
+          "avg_rtt": 277.90438866666665,
+          "min_rtt": 277.790878,
+          "max_rtt": 278.072324,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905714,
+          "avg_rtt": 277.84063833333335,
+          "min_rtt": 277.797571,
+          "max_rtt": 277.887582,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905762,
+          "avg_rtt": 277.83855666666665,
+          "min_rtt": 277.796053,
+          "max_rtt": 277.869518,
+          "packet_loss_percentage": 0.0
+        }
+      ],
+      "packet_loss_percentage": 0.0,
+      "packets_sent": 21,
+      "packets_received": 21
+    },
+    {
+      "measurement_type": "ping",
+      "measurement_id": 245662802,
+      "probe_id": 27091,
+      "probe_country": "Israel",
+      "probe_country_code": "IL",
+      "probe_asn": 61102,
+      "probe_latitude": null,
+      "probe_longitude": null,
+      "distance_km": null,
+      "source_address": "185.37.148.10",
+      "target_address": "94.136.2.190",
+      "target_name": "94.136.2.190",
+      "timestamp": "2026-11-28T22:36:34Z",
+      "firmware_version": 5080,
+      "protocol": "ICMP",
+      "address_family": 4,
+      "latency_stats": {
+        "rtts": [
+          65.692455,
+          65.316012,
+          65.175605,
+          65.355202,
+          65.163091,
+          65.097448,
+          65.578233,
+          65.222031,
+          65.134591,
+          65.69514,
+          65.437623,
+          65.495329,
+          65.408617,
+          65.203232,
+          65.094974,
+          65.390768,
+          65.101586,
+          65.112885,
+          65.327577,
+          65.141196,
+          65.181036,
+          65.551752,
+          65.299627,
+          65.082804
+        ],
+        "avg": 65.30245058333334,
+        "min": 65.082804,
+        "max": 65.69514,
+        "median": 65.260829,
+        "p95": 65.6753217,
+        "p99": 65.69452245
+      },
+      "samples": [
+        {
+          "timestamp": 1795905394,
+          "avg_rtt": 65.39469066666666,
+          "min_rtt": 65.175605,
+          "max_rtt": 65.692455,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905454,
+          "avg_rtt": 65.205247,
+          "min_rtt": 65.097448,
+          "max_rtt": 65.355202,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905519,
+          "avg_rtt": 65.31161833333333,
+          "min_rtt": 65.134591,
+          "max_rtt": 65.578233,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905582,
+          "avg_rtt": 65.54269733333334,
+          "min_rtt": 65.437623,
+          "max_rtt": 65.69514,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905632,
+          "avg_rtt": 65.23560766666667,
+          "min_rtt": 65.094974,
+          "max_rtt": 65.408617,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905703,
+          "avg_rtt": 65.20174633333333,
+          "min_rtt": 65.101586,
+          "max_rtt": 65.390768,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905752,
+          "avg_rtt": 65.216603,
+          "min_rtt": 65.141196,
+          "max_rtt": 65.327577,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795905820,
+          "avg_rtt": 65.31139433333333,
+          "min_rtt": 65.082804,
+          "max_rtt": 65.551752,
+          "packet_loss_percentage": 0.0
+        }
+      ],
+      "packet_loss_percentage": 0.0,
+      "packets_sent": 24,
+      "packets_received": 24
+    }
+  ],
+  "regional_analysis": {
+    "summary": {
+      "total_countries": 3,
+      "total_probes_analyzed": 3,
+      "countries": [
+        "United States",
+        "Argentina",
+        "Israel"
+      ]
+    },
+    "by_country": {
+      "United States": {
+        "probe_count": 1,
+        "ping_probe_count": 1,
+        "traceroute_probe_count": 0,
+        "ping_stats": {
+          "median_latency": 140.83784852380953,
+          "mean_latency": 140.83784852380953,
+          "min_latency": 140.83784852380953,
+          "max_latency": 140.83784852380953,
+          "p95_latency": 140.83784852380953,
+          "p99_latency": 140.83784852380953,
+          "avg_packet_loss": 0.0,
+          "max_packet_loss": 0.0,
+          "avg_jitter": 0.1768224815818431,
+          "max_jitter": 0.1768224815818431
+        }
+      },
+      "Argentina": {
+        "probe_count": 1,
+        "ping_probe_count": 1,
+        "traceroute_probe_count": 0,
+        "ping_stats": {
+          "median_latency": 277.8808938095238,
+          "mean_latency": 277.8808938095238,
+          "min_latency": 277.8808938095238,
+          "max_latency": 277.8808938095238,
+          "p95_latency": 277.8808938095238,
+          "p99_latency": 277.8808938095238,
+          "avg_packet_loss": 0.0,
+          "max_packet_loss": 0.0,
+          "avg_jitter": 0.10819305201703669,
+          "max_jitter": 0.10819305201703669
+        }
+      },
+      "Israel": {
+        "probe_count": 1,
+        "ping_probe_count": 1,
+        "traceroute_probe_count": 0,
+        "ping_stats": {
+          "median_latency": 65.30245058333334,
+          "mean_latency": 65.30245058333334,
+          "min_latency": 65.30245058333334,
+          "max_latency": 65.30245058333334,
+          "p95_latency": 65.30245058333334,
+          "p99_latency": 65.30245058333334,
+          "avg_packet_loss": 0.0,
+          "max_packet_loss": 0.0,
+          "avg_jitter": 0.1925807851040617,
+          "max_jitter": 0.1925807851040617
+        }
+      }
+    }
+  }
+}

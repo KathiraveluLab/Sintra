@@ -50,6 +50,14 @@ def create_parser():
         action='store_true',
         help='Validate configuration without creating measurements'
     )
+
+    stop_parser = subparsers.add_parser('stop', help='Stop an ongoing RIPE Atlas measurement')
+    stop_parser.add_argument(
+        '--measurement-id',
+        type=int,
+        required=True,
+        help='ID of the ongoing RIPE Atlas measurement to stop'
+    )
     
     fetch_parser = subparsers.add_parser('fetch', help='Fetch measurement results from RIPE Atlas')
     fetch_parser.add_argument(
@@ -178,6 +186,16 @@ def handle_create_command(args):
     except Exception as e:
         logger.error(f"Failed to create measurements: {e}")
         raise
+
+
+def handle_stop_command(args):
+    """Stop an ongoing RIPE Atlas measurement by ID."""
+    logger.info(f"=== Stopping RIPE Atlas Measurement {args.measurement_id} ===")
+    client = SintraMeasurementClient(require_api_key=True)
+    ok, resp = client.stop_measurement(args.measurement_id)
+    if not ok:
+        raise RuntimeError(f"Failed to stop measurement {args.measurement_id}: {resp}")
+    logger.info(f"Measurement {args.measurement_id} stopped cleanly.")
 
 def parse_since_duration(since_str: str) -> int:
     """Parse a duration string like '30m', '24h', '7d', or '2w' into a Unix timestamp.
@@ -644,6 +662,9 @@ def main():
     try:
         if args.command == 'create':
             handle_create_command(args)
+
+        elif args.command == 'stop':
+            handle_stop_command(args)
             
         elif args.command == 'fetch':
             handle_fetch_command(args)

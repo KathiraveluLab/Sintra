@@ -1,0 +1,11 @@
+{
+  "measurement_id": "245665500",
+  "analysis_timestamp": "2026-11-28T22:51:51.847556Z",
+  "events": [],
+  "analysis": {
+    "per_probe": {},
+    "anomaly_summary": {},
+    "total_anomalies": 0,
+    "unique_probes_affected": 0
+  }
+}

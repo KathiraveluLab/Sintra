@@ -1,0 +1,34 @@
+{
+  "measurement_id": "245662802",
+  "analysis_timestamp": "2026-11-28T22:45:05.664235Z",
+  "events": [
+    {
+      "timestamp": "2026-11-28T22:45:05.659150Z",
+      "anomaly": "latency_spike",
+      "probe_id": "1015909",
+      "target": "94.136.2.190",
+      "metric": "ping_rtt_ms",
+      "value": 277.8808938095238,
+      "threshold": 250.0,
+      "units": "ms",
+      "severity": "warning",
+      "probe_country": "Argentina"
+    }
+  ],
+  "analysis": {
+    "per_probe": {
+      "1015909": {
+        "target": "94.136.2.190",
+        "anomalies": [
+          "latency_spike"
+        ],
+        "anomaly_count": 1
+      }
+    },
+    "anomaly_summary": {
+      "latency_spike": 1
+    },
+    "total_anomalies": 1,
+    "unique_probes_affected": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "measurement_id": 245662802,
+  "target": "94.136.2.190",
+  "type": "ping",
+  "created_at": "2026-11-28T22:33:50.083138Z",
+  "config": {
+    "type": "ping",
+    "target": "94.136.2.190",
+    "description": "Sintra live ping experiment to 94.136.2.190",
+    "interval": 60,
+    "duration_minutes": 15,
+    "af": 4,
+    "probes": {
+      "count": 3,
+      "area": "WW"
+    }
+  }
+}
