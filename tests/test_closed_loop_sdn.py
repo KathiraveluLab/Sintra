@@ -18,8 +18,19 @@ import requests
 
 import sintra
 from event_manager.eventmanager import SintraEventManager
+from sdn_testbed.osken_sintra_controller import SintraOpenFlow13Adapter
 from sdn_testbed.path_engine import AdaptivePathEngine, NorthboundRESTServer
-from sdn_testbed.probe_adapter import build_sintra_measurement_payload, parse_ping_output
+from sdn_testbed.probe_adapter import (
+    build_sintra_measurement_payload,
+    parse_iperf3_udp_json,
+    parse_ping_output,
+)
+from sdn_testbed.run_experiments import _step_impairment_state
+from sdn_testbed.scalability_benchmark import (
+    build_abilene_links,
+    build_geant_links,
+    build_synthetic_isp_mesh,
+)
 from sdn_testbed.topology import load_ripe_atlas_trace
 
 
@@ -363,3 +374,191 @@ PING 10.0.0.2 (10.0.0.2) 56(84) bytes of data.
             assert status["switchover_count"] == 1
         finally:
             server.stop()
+
+
+# === Test: Greedy Oscillation, Penalty-Decay Recovery & Journal Scenarios ===
+
+class TestJournalPoliciesAndRecovery:
+    def test_greedy_policy_flaps_while_sintra_stays_damped(self):
+        greedy = AdaptivePathEngine(policy="greedy", cooldown_seconds=10.0)
+        sintra_eng = AdaptivePathEngine(
+            policy="sintra", cooldown_seconds=10.0, penalty_decay_half_life_s=45.0
+        )
+
+        # Cycle 1: degrade Path A -> both switch to Path B
+        ev = {"anomalies": [{"type": "latency_spike", "value": 200.0}]}
+        assert greedy.handle_sintra_event(ev)["active_path"] == [1, 3, 5]
+        assert sintra_eng.handle_sintra_event(ev)["active_path"] == [1, 3, 5]
+
+        # Clean cycle -> greedy snaps back immediately; sintra stays damped on Path B
+        assert greedy.recheck_recovery()["active_path"] == [1, 2, 5]
+        assert sintra_eng.recheck_recovery()["active_path"] == [1, 3, 5]
+
+        # Cycle 2: Path A degrades again -> greedy flaps again; sintra stays stably on Path B
+        assert greedy.handle_sintra_event(ev)["active_path"] == [1, 3, 5]
+        assert greedy.switchover_count == 3
+        assert sintra_eng.switchover_count == 1
+
+    def test_sintra_cascades_a_to_b_to_c_and_recovers_to_a_after_decay(self):
+        engine = AdaptivePathEngine(
+            policy="sintra", cooldown_seconds=0.0, penalty_decay_half_life_s=5.0
+        )
+        # Path A degrades -> B
+        d1 = engine.handle_sintra_event({"anomalies": [{"type": "latency_spike", "value": 220.0}]})
+        assert d1["active_path"] == [1, 3, 5]
+        # Path B degrades -> C
+        d2 = engine.handle_sintra_event({"anomalies": [{"type": "latency_spike", "value": 256.0}]})
+        assert d2["active_path"] == [1, 4, 6, 5]
+        # After sufficient time for exponential penalty decay -> gracefully recovers to Path A
+        future = time.monotonic() + 60.0
+        d3 = engine.recheck_recovery(now=future)
+        assert d3["rerouted"] is True
+        assert d3["active_path"] == [1, 2, 5]
+        assert engine.switchover_count == 3
+
+    def test_dynamic_reset_params_and_recheck_over_rest(self):
+        engine = AdaptivePathEngine(policy="sintra", cooldown_seconds=10.0)
+        server = NorthboundRESTServer(engine=engine, host="127.0.0.1", port=0)
+        host, port = server.start()
+        base = f"http://{host}:{port}"
+        try:
+            st = requests.post(
+                f"{base}/sintra/reset",
+                json={"policy": "greedy", "cooldown_seconds": 0.0, "decay_half_life_s": 5.0},
+                timeout=5,
+            ).json()
+            assert st["policy"] == "greedy"
+            requests.post(
+                f"{base}/sintra/events",
+                json={"anomalies": [{"type": "latency_spike", "value": 210.0}]},
+                timeout=5,
+            )
+            rc = requests.post(f"{base}/sintra/recheck", json={}, timeout=5).json()
+            assert rc["rerouted"] is True
+            assert rc["active_path"] == [1, 2, 5]
+        finally:
+            server.stop()
+
+    def test_step_impairment_state_oscillating_and_cascading(self):
+        assert _step_impairment_state("oscillating_flapping", 4)["path_a"]["impaired"] is True
+        assert _step_impairment_state("oscillating_flapping", 6)["path_a"]["impaired"] is False
+        assert _step_impairment_state("cascading_recovery", 5)["path_a"]["impaired"] is True
+        assert _step_impairment_state("cascading_recovery", 5)["path_b"]["impaired"] is False
+        s10 = _step_impairment_state("cascading_recovery", 10)
+        assert s10["path_a"]["impaired"] is True and s10["path_b"]["impaired"] is True
+        s15 = _step_impairment_state("cascading_recovery", 15)
+        assert s15["any_impaired"] is False
+
+
+# === Test: OpenFlow 1.3 (OS-Ken) Southbound Portability Adapter ===
+
+class _FakeOF13Proto:
+    OFPFC_ADD = 0
+    OFPFC_DELETE = 3
+    OFPIT_APPLY_ACTIONS = 4
+    OFPP_CONTROLLER = 0xFFFFFFFD
+    OFPCML_NO_BUFFER = 0xFFFF
+    OFPP_ANY = 0xFFFFFFFF
+    OFPG_ANY = 0xFFFFFFFF
+
+
+class _FakeOF13Parser:
+    def OFPMatch(self, **kwargs):
+        return ("MATCH", kwargs)
+
+    def OFPActionOutput(self, port, max_len=None):
+        return ("OUT", port)
+
+    def OFPInstructionActions(self, itype, actions):
+        return ("INST", itype, actions)
+
+    def OFPFlowMod(self, **kwargs):
+        return ("FLOW_MOD", kwargs)
+
+
+class _FakeOF13Datapath:
+    def __init__(self, dpid: int):
+        self.id = dpid
+        self.ofproto = _FakeOF13Proto()
+        self.ofproto_parser = _FakeOF13Parser()
+        self.sent_msgs: list = []
+
+    def send_msg(self, msg):
+        self.sent_msgs.append(msg)
+
+
+class TestOpenFlow13Adapter:
+    def test_make_before_break_order_and_transit_pruning(self):
+        engine = AdaptivePathEngine(policy="sintra", cooldown_seconds=0.0)
+        adapter = SintraOpenFlow13Adapter(engine=engine, start_rest=False)
+        dps = {dpid: _FakeOF13Datapath(dpid) for dpid in range(1, 7)}
+        for dp in dps.values():
+            adapter.register_datapath(dp)
+        # Clear initial boot messages
+        for dp in dps.values():
+            dp.sent_msgs.clear()
+
+        # Track global send sequence across datapaths during reroute [1,2,5] -> [1,3,5]
+        order: list = []
+        for dpid, dp in dps.items():
+            orig = dp.send_msg
+
+            def _record(msg, _dpid=dpid, _orig=orig):
+                order.append((_dpid, msg[1]["command"], msg[1]["match"][1].get("eth_type")))
+                _orig(msg)
+
+            dp.send_msg = _record  # type: ignore[method-assign]
+
+        mods = adapter.install_bidirectional_path([1, 3, 5], old_path=[1, 2, 5])
+        # 3 switches * 4 rules (fwd/rev IPv4+ARP) + 1 removed switch (s2) * 4 delete rules = 16
+        assert mods == 16
+        # Verify make-before-break: forward IPv4 programs egress s5 -> transit s3 -> ingress s1
+        fwd_ipv4 = [dpid for dpid, cmd, et in order[:6] if cmd == 0 and et == 0x0800]
+        assert fwd_ipv4 == [5, 3, 1]
+        # Verify obsolete transit switch s2 received OFPFC_DELETE (command=3)
+        deletes = [dpid for dpid, cmd, _ in order if cmd == 3]
+        assert deletes == [2, 2, 2, 2]
+
+
+# === Test: iperf3 UDP Parser & Large-Topology Scalability Graphs ===
+
+class TestUDPParserAndScalabilityGraphs:
+    def test_parse_iperf3_udp_json_valid_and_invalid(self):
+        sample = json.dumps({
+            "intervals": [
+                {"sum": {"start": 0.0, "end": 1.0, "bits_per_second": 2000000.0, "jitter_ms": 0.42, "lost_packets": 0, "packets": 208, "lost_percent": 0.0}},
+                {"sum": {"start": 1.0, "end": 2.0, "bits_per_second": 1950000.0, "jitter_ms": 1.85, "lost_packets": 5, "packets": 208, "lost_percent": 2.4}},
+            ],
+            "end": {
+                "sum_received": {
+                    "bits_per_second": 1975000.0,
+                    "jitter_ms": 1.15,
+                    "lost_packets": 5,
+                    "packets": 416,
+                    "lost_percent": 1.20,
+                }
+            },
+        })
+        parsed = parse_iperf3_udp_json(sample)
+        assert parsed["valid"] is True
+        assert parsed["throughput_mbps"] == 1.975
+        assert parsed["udp_jitter_ms"] == 1.15
+        assert parsed["udp_loss_pct"] == 1.2
+        assert len(parsed["intervals"]) == 2
+
+        bad = parse_iperf3_udp_json("not valid json")
+        assert bad["valid"] is False
+        assert bad["throughput_mbps"] is None
+
+    def test_large_scalability_topologies_are_connected_and_solvable(self):
+        for builder, expected_nodes in [
+            (build_abilene_links, 11),
+            (build_geant_links, 23),
+            (lambda: build_synthetic_isp_mesh(50, 5.0, 42), 50),
+            (lambda: build_synthetic_isp_mesh(100, 5.0, 42), 100),
+        ]:
+            links, src, dst = builder()
+            eng = AdaptivePathEngine(src_dpid=src, dst_dpid=dst, links=links, cooldown_seconds=0.0)
+            assert len(eng.adjacency) == expected_nodes
+            path = eng.compute_best_path(src, dst)
+            assert path[0] == src and path[-1] == dst and len(path) >= 2

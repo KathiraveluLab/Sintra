@@ -87,11 +87,25 @@ def create_sintra_network(controller_ip: str = "127.0.0.1", controller_port: int
 class ImpairmentController:
     """Dynamically injects and clears `tc netem` latency, jitter, and loss on Mininet links."""
 
-    # Bottleneck interfaces along Path A (s2 <-> s5, both directions)
+    # Bottleneck transit interfaces for all three disjoint paths (both directions)
     PATH_A_INTFS: Tuple[Tuple[str, str, float], ...] = (
         ("s2", "s2-eth2", 5.0),
         ("s5", "s5-eth2", 5.0),
     )
+    PATH_B_INTFS: Tuple[Tuple[str, str, float], ...] = (
+        ("s3", "s3-eth2", 9.0),
+        ("s5", "s5-eth3", 9.0),
+    )
+    PATH_C_INTFS: Tuple[Tuple[str, str, float], ...] = (
+        ("s4", "s4-eth2", 9.0),
+        ("s6", "s6-eth1", 9.0),
+    )
+
+    PATH_INTF_MAP: Dict[str, Tuple[Tuple[str, str, float], ...]] = {
+        "A": PATH_A_INTFS,
+        "B": PATH_B_INTFS,
+        "C": PATH_C_INTFS,
+    }
 
     def __init__(self, net: Any) -> None:
         self.net = net
@@ -126,16 +140,17 @@ class ImpairmentController:
             cmd = f"tc qdisc replace dev {intf} root netem {params}"
         return node.cmd(cmd)
 
-    def inject_path_a_impairment(
+    def inject_path_impairment(
         self,
+        path_label: str,
         extra_rtt_ms: float = 0.0,
         jitter_ms: float = 0.0,
         loss_pct: float = 0.0,
     ) -> None:
-        """Inject symmetric impairment across Path A's transit link s2-s5."""
+        """Inject symmetric impairment across the bottleneck link of Path A, B, or C."""
+        intfs = self.PATH_INTF_MAP[path_label.upper()]
         half_extra = extra_rtt_ms / 2.0
         half_jitter = jitter_ms / 2.0
-        # Split packet loss symmetrically so round-trip effective loss matches loss_pct
         if loss_pct >= 100.0:
             one_way_loss = 100.0
         elif loss_pct > 0.0:
@@ -143,7 +158,7 @@ class ImpairmentController:
         else:
             one_way_loss = 0.0
 
-        for sw, intf, base_delay in self.PATH_A_INTFS:
+        for sw, intf, base_delay in intfs:
             self.set_link_impairment(
                 sw,
                 intf,
@@ -152,10 +167,41 @@ class ImpairmentController:
                 loss_pct=one_way_loss,
             )
 
+    def inject_path_a_impairment(
+        self,
+        extra_rtt_ms: float = 0.0,
+        jitter_ms: float = 0.0,
+        loss_pct: float = 0.0,
+    ) -> None:
+        """Inject symmetric impairment across Path A's transit link s2-s5."""
+        self.inject_path_impairment("A", extra_rtt_ms=extra_rtt_ms, jitter_ms=jitter_ms, loss_pct=loss_pct)
+
+    def inject_path_b_impairment(
+        self,
+        extra_rtt_ms: float = 0.0,
+        jitter_ms: float = 0.0,
+        loss_pct: float = 0.0,
+    ) -> None:
+        """Inject symmetric impairment across Path B's transit link s3-s5."""
+        self.inject_path_impairment("B", extra_rtt_ms=extra_rtt_ms, jitter_ms=jitter_ms, loss_pct=loss_pct)
+
+    def reset_path(self, path_label: str) -> None:
+        """Restore Path A, B, or C to its clean baseline propagation delay."""
+        for sw, intf, base_delay in self.PATH_INTF_MAP[path_label.upper()]:
+            self.set_link_impairment(sw, intf, delay_ms=base_delay, jitter_ms=0.0, loss_pct=0.0)
+
     def reset_path_a(self) -> None:
         """Restore Path A (s2-s5) to its clean 5ms one-way baseline (20 ms total RTT)."""
-        for sw, intf, base_delay in self.PATH_A_INTFS:
-            self.set_link_impairment(sw, intf, delay_ms=base_delay, jitter_ms=0.0, loss_pct=0.0)
+        self.reset_path("A")
+
+    def reset_path_b(self) -> None:
+        """Restore Path B (s3-s5) to its clean 9ms one-way baseline (36 ms total RTT)."""
+        self.reset_path("B")
+
+    def reset_all_paths(self) -> None:
+        """Restore Paths A, B, and C to their clean baseline delays."""
+        for label in ("A", "B", "C"):
+            self.reset_path(label)
 
 
 def load_ripe_atlas_trace(json_path: str) -> List[Dict[str, float]]:

@@ -22,14 +22,14 @@ import time
 import requests
 
 class SintraMeasurementClient:
-    def __init__(self, config_path=None, create_config="measurement_client/create_config.yaml", fetch_config="measurement_client/fetch_config.yaml"):
+    def __init__(self, config_path=None, create_config="measurement_client/create_config.yaml", fetch_config="measurement_client/fetch_config.yaml", require_api_key: bool = True):
         # Initialize the Sintra Measurement Client.
         try:
             load_dotenv()
 
-            # RIPE Atlas API Key validation
+            # RIPE Atlas API Key validation (optional for read-only public fetches)
             self.api_key = os.getenv('RIPE_ATLAS_API_KEY')
-            if not self.api_key:
+            if require_api_key and not self.api_key:
                 raise ValueError("RIPE_ATLAS_API_KEY not found in environment variables")
             
             # RIPE Atlas API base URL

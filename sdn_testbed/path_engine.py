@@ -75,11 +75,17 @@ class AdaptivePathEngine:
     """Weighted Dijkstra path solver with Sintra anomaly penalties and hysteresis.
 
     Supported policies (matching experimental baselines):
-      - "static": Never reroutes (shortest-hop BGP-like baseline).
+      - "static":    Never reroutes (shortest-hop BGP-like baseline).
       - "threshold": Reroutes only on 'unreachable_host' or static latency_spike (>250 ms).
-      - "sintra": Full multi-anomaly adaptive rerouting (latency, loss, jitter,
-        flapping, correlation, geo anomalies) with penalty decay and cooldown damping.
+      - "greedy":    Undamped greedy adaptive baseline (reacts to all anomalies with
+                     zero cooldown and instant penalty expiry on clean rounds; exposes
+                     oscillation/flapping under intermittent impairments).
+      - "sintra":    Full multi-anomaly adaptive rerouting (latency, loss, jitter,
+                     flapping, correlation, geo anomalies) with exponential penalty
+                     decay, cooldown damping, and graceful recovery.
     """
+
+    VALID_POLICIES = ("static", "threshold", "greedy", "sintra")
 
     ANOMALY_PENALTIES: Dict[str, float] = {
         "unreachable_host": 5000.0,
@@ -106,8 +112,10 @@ class AdaptivePathEngine:
         w_jitter: float = 5.0,
         links: Optional[List[Tuple[int, int, int, int, float, float]]] = None,
     ) -> None:
-        if policy not in ("static", "threshold", "sintra"):
-            raise ValueError(f"Unsupported policy '{policy}'. Use static, threshold, or sintra.")
+        if policy not in self.VALID_POLICIES:
+            raise ValueError(
+                f"Unsupported policy '{policy}'. Use one of: {', '.join(self.VALID_POLICIES)}."
+            )
         self.src_dpid = src_dpid
         self.dst_dpid = dst_dpid
         self.policy = policy
@@ -152,13 +160,22 @@ class AdaptivePathEngine:
                 bw_mbps=bw_mbps,
             )
 
-    def reset(self, policy: Optional[str] = None) -> Dict[str, Any]:
+    def reset(
+        self,
+        policy: Optional[str] = None,
+        cooldown_seconds: Optional[float] = None,
+        penalty_decay_half_life_s: Optional[float] = None,
+    ) -> Dict[str, Any]:
         """Reset all penalties, metrics, and history to initial clean state."""
         with self._lock:
             if policy is not None:
-                if policy not in ("static", "threshold", "sintra"):
+                if policy not in self.VALID_POLICIES:
                     raise ValueError(f"Unsupported policy '{policy}'")
                 self.policy = policy
+            if cooldown_seconds is not None:
+                self.cooldown_seconds = max(0.0, float(cooldown_seconds))
+            if penalty_decay_half_life_s is not None:
+                self.penalty_decay_half_life_s = max(0.0, float(penalty_decay_half_life_s))
             self._build_graph()
             self.active_path = self.compute_best_path(self.src_dpid, self.dst_dpid)
             self.last_switchover_time = None
@@ -169,7 +186,7 @@ class AdaptivePathEngine:
 
     def set_policy(self, policy: str) -> Dict[str, Any]:
         """Switch active control policy without tearing down topology."""
-        if policy not in ("static", "threshold", "sintra"):
+        if policy not in self.VALID_POLICIES:
             raise ValueError(f"Unsupported policy '{policy}'")
         with self._lock:
             self.policy = policy
@@ -297,13 +314,15 @@ class AdaptivePathEngine:
                 for a in matched
             )
 
-            # Enforce controller-side cooldown unless critical outage occurred
+            # Enforce controller-side cooldown unless critical outage or undamped greedy policy
+            effective_cooldown = 0.0 if self.policy == "greedy" else self.cooldown_seconds
             if (
                 not has_critical
+                and effective_cooldown > 0.0
                 and self.last_switchover_time is not None
-                and (now - self.last_switchover_time) < self.cooldown_seconds
+                and (now - self.last_switchover_time) < effective_cooldown
             ):
-                remaining = round(self.cooldown_seconds - (now - self.last_switchover_time), 2)
+                remaining = round(effective_cooldown - (now - self.last_switchover_time), 2)
                 compute_ms = round((time.perf_counter() - t0) * 1000.0, 3)
                 return {
                     "rerouted": False,
@@ -371,6 +390,86 @@ class AdaptivePathEngine:
                 "active_path_name": PATH_NAMES.get(tuple(self.active_path), str(self.active_path)),
                 "triggers": sorted(set(trigger_types)),
                 "applied_penalty": round(strongest_penalty, 2),
+                "compute_time_ms": compute_ms,
+                "switchover_count": self.switchover_count,
+            }
+
+    def recheck_recovery(self, now: Optional[float] = None) -> Dict[str, Any]:
+        """Re-evaluate optimal path after penalty decay (or immediate reset for greedy).
+
+        Called on clean probe intervals when recovery probing is enabled:
+          - static / threshold: never performs decay-driven failback
+          - greedy: immediately clears penalties on a clean interval (causing classic
+            oscillation when the primary path fluctuates)
+          - sintra: switches back to a lower-baseline path ONLY once exponential
+            penalty decay makes its composite cost lower AND cooldown has expired
+        """
+        t0 = time.perf_counter()
+        ts = time.monotonic() if now is None else now
+        with self._lock:
+            old_path = list(self.active_path)
+            if self.policy in ("static", "threshold"):
+                return {
+                    "rerouted": False,
+                    "reason": f"recovery_disabled_for_{self.policy}",
+                    "policy": self.policy,
+                    "old_path": old_path,
+                    "active_path": old_path,
+                    "active_path_name": PATH_NAMES.get(tuple(old_path), str(old_path)),
+                    "compute_time_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+                    "switchover_count": self.switchover_count,
+                }
+
+            if self.policy == "greedy":
+                # Undamped greedy baseline assumes primary path is healthy immediately
+                for m in self.link_metrics.values():
+                    m.anomaly_penalty = 0.0
+            else:
+                # Sintra enforces cooldown before returning to an earlier penalized path
+                if (
+                    self.cooldown_seconds > 0.0
+                    and self.last_switchover_time is not None
+                    and (ts - self.last_switchover_time) < self.cooldown_seconds
+                ):
+                    remaining = round(self.cooldown_seconds - (ts - self.last_switchover_time), 2)
+                    return {
+                        "rerouted": False,
+                        "reason": f"recovery_cooldown ({remaining}s remaining)",
+                        "policy": self.policy,
+                        "old_path": old_path,
+                        "active_path": old_path,
+                        "active_path_name": PATH_NAMES.get(tuple(old_path), str(old_path)),
+                        "compute_time_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+                        "switchover_count": self.switchover_count,
+                    }
+
+            new_path = self.compute_best_path(self.src_dpid, self.dst_dpid, now=ts)
+            rerouted = bool(new_path) and new_path != old_path
+            compute_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+
+            if rerouted:
+                self.active_path = new_path
+                self.last_switchover_time = ts
+                self.switchover_count += 1
+                self.switchover_history.append({
+                    "timestamp": time.time(),
+                    "measurement_id": "recovery_recheck",
+                    "old_path": old_path,
+                    "new_path": new_path,
+                    "old_path_name": PATH_NAMES.get(tuple(old_path), str(old_path)),
+                    "new_path_name": PATH_NAMES.get(tuple(new_path), str(new_path)),
+                    "triggers": ["penalty_decay_recovery" if self.policy == "sintra" else "greedy_failback"],
+                    "applied_penalty": 0.0,
+                    "compute_time_ms": compute_ms,
+                })
+
+            return {
+                "rerouted": rerouted,
+                "reason": "recovered_to_optimal" if rerouted else "current_path_still_optimal",
+                "policy": self.policy,
+                "old_path": old_path,
+                "active_path": list(self.active_path),
+                "active_path_name": PATH_NAMES.get(tuple(self.active_path), str(self.active_path)),
                 "compute_time_ms": compute_ms,
                 "switchover_count": self.switchover_count,
             }
@@ -467,11 +566,26 @@ class NorthboundRESTServer:
                         )
                     decision["rule_install_time_ms"] = round(rule_ms, 3)
                     self._send_json(200, decision)
+                elif self.path == "/sintra/recheck":
+                    decision = engine.recheck_recovery()
+                    rule_ms = 0.0
+                    if decision.get("rerouted") and on_reroute is not None:
+                        rule_ms = float(
+                            on_reroute(decision["old_path"], decision["active_path"], decision)
+                        )
+                    decision["rule_install_time_ms"] = round(rule_ms, 3)
+                    self._send_json(200, decision)
                 elif self.path == "/sintra/reset":
                     policy = data.get("policy")
+                    cooldown_s = data.get("cooldown_seconds")
+                    decay_hl = data.get("decay_half_life_s")
                     prev_path = list(engine.active_path)
                     try:
-                        status = engine.reset(policy=policy)
+                        status = engine.reset(
+                            policy=policy,
+                            cooldown_seconds=cooldown_s,
+                            penalty_decay_half_life_s=decay_hl,
+                        )
                     except ValueError as exc:
                         self._send_json(400, {"error": str(exc)})
                         return

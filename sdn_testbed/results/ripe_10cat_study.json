@@ -1,0 +1,496 @@
+{
+  "anchor": {
+    "fqdn": "at-vie-as48943.anchors.atlas.ripe.net",
+    "target_ip": "94.136.2.190",
+    "country": "AT",
+    "latitude": 48.2134649,
+    "longitude": 16.3564752,
+    "ping_measurement_id": 10548144,
+    "traceroute_measurement_id": 10548143
+  },
+  "collection_window": {
+    "start_epoch": 1795878880,
+    "stop_epoch": 1795900480,
+    "start_utc": "2026-11-28T15:14:40Z",
+    "stop_utc": "2026-11-28T21:14:40Z",
+    "hours": 6.0,
+    "bin_minutes": 30,
+    "num_bins": 12
+  },
+  "dataset_scale": {
+    "raw_ping_records": 91268,
+    "raw_traceroute_records": 24564,
+    "selected_probes": 120,
+    "overlapping_ping_traceroute_probes": 1025,
+    "countries_represented": 42,
+    "countries": [
+      "AE",
+      "AT",
+      "AU",
+      "BA",
+      "BG",
+      "BR",
+      "CA",
+      "CH",
+      "CL",
+      "CZ",
+      "DE",
+      "DK",
+      "DO",
+      "EC",
+      "ES",
+      "FI",
+      "FR",
+      "GB",
+      "GE",
+      "GH",
+      "HR",
+      "ID",
+      "IT",
+      "JP",
+      "LT",
+      "LV",
+      "MX",
+      "NL",
+      "PL",
+      "PT",
+      "RO",
+      "RS",
+      "RU",
+      "SA",
+      "SE",
+      "SG",
+      "SI",
+      "TR",
+      "TT",
+      "UA",
+      "UG",
+      "US"
+    ]
+  },
+  "anomaly_summary": {
+    "total_events": 938,
+    "unique_probes_affected": 61,
+    "categories_observed": 10,
+    "counts_by_category": {
+      "latency_spike": 32,
+      "packet_loss": 16,
+      "unreachable_host": 12,
+      "route_change": 201,
+      "path_flapping": 100,
+      "geo_anomaly": 243,
+      "jitter_spike": 12,
+      "outlier_probe_latency": 295,
+      "outlier_probe_loss": 17,
+      "correlated_routing_event": 10
+    },
+    "unique_probes_by_category": {
+      "latency_spike": 4,
+      "packet_loss": 4,
+      "unreachable_host": 1,
+      "route_change": 45,
+      "path_flapping": 34,
+      "geo_anomaly": 21,
+      "jitter_spike": 7,
+      "outlier_probe_latency": 26,
+      "outlier_probe_loss": 5,
+      "correlated_routing_event": 2
+    }
+  },
+  "route_change_jaccard_stats": {
+    "count": 201,
+    "mean": 0.9121,
+    "median": 0.9286,
+    "min": 0.5556,
+    "max": 1.0,
+    "p10": 0.8571,
+    "p90": 0.95,
+    "mean_abs_hop_delta": 0.95
+  },
+  "representative_examples": {
+    "route_change": {
+      "timestamp": "2026-11-28T21:21:05.141830Z",
+      "anomaly": "route_change",
+      "probe_id": "6326",
+      "target": "94.136.2.190",
+      "metric": "traceroute_hops",
+      "value": 0.5556,
+      "threshold": 1.0,
+      "units": "jaccard_similarity",
+      "severity": "warning",
+      "probe_country": "UA",
+      "previous_hops": [
+        "91.202.128.65",
+        "193.41.88.46",
+        "212.111.192.229",
+        "83.97.89.192",
+        "62.40.98.47",
+        "62.40.98.51",
+        "62.40.98.243",
+        "193.203.0.172",
+        "193.203.0.152",
+        "212.69.191.118",
+        "94.136.1.213",
+        "94.136.1.5",
+        "94.136.2.190"
+      ],
+      "current_hops": [
+        "91.202.128.65",
+        "193.41.88.46",
+        "212.111.192.229",
+        "83.97.89.192",
+        "62.40.98.5",
+        "62.40.98.134",
+        "62.40.98.1",
+        "62.40.98.124",
+        "62.40.98.121",
+        "193.203.0.172",
+        "193.203.0.152",
+        "212.69.191.118",
+        "94.136.1.213",
+        "94.136.1.5",
+        "94.136.2.190"
+      ],
+      "jaccard_similarity": 0.5556,
+      "hop_count_delta": 2,
+      "bin_index": 5,
+      "bin_timestamp": "2026-11-28T17:44:40Z"
+    },
+    "path_flapping": {
+      "timestamp": "2026-11-28T21:21:01.775090Z",
+      "anomaly": "path_flapping",
+      "probe_id": "6323",
+      "target": "94.136.2.190",
+      "metric": "traceroute_hops",
+      "value": 2,
+      "threshold": 2,
+      "units": "route_changes",
+      "severity": "warning",
+      "probe_country": "PL",
+      "routes": [
+        [
+          "188.241.28.36",
+          "64.71.163.69",
+          "184.104.189.159",
+          "184.105.65.73",
+          "193.203.0.202",
+          "94.136.2.190"
+        ],
+        [
+          "188.241.28.36",
+          "184.104.189.159",
+          "193.203.0.202",
+          "94.136.2.190"
+        ],
+        [
+          "188.241.28.36",
+          "64.71.163.69",
+          "184.104.189.159",
+          "184.105.65.73",
+          "193.203.0.202",
+          "94.136.2.190"
+        ]
+      ],
+      "bin_index": 1,
+      "bin_timestamp": "2026-11-28T15:44:40Z"
+    },
+    "geo_anomaly": {
+      "timestamp": "2026-11-28T21:21:01.775090Z",
+      "anomaly": "geo_anomaly",
+      "probe_id": "6408",
+      "target": "94.136.2.190",
+      "metric": "geo_latency_diff_ms",
+      "value": 117.97,
+      "threshold": 50.0,
+      "units": "ms",
+      "severity": "warning",
+      "probe_country": "US",
+      "far_probe_distance_km": 9590.18,
+      "far_probe_rtt_ms": 145.36,
+      "near_probe_id": "6425",
+      "near_probe_distance_km": 9125.9,
+      "near_probe_rtt_ms": 263.33,
+      "bin_index": 1,
+      "bin_timestamp": "2026-11-28T15:44:40Z"
+    },
+    "correlated_routing_event": {
+      "timestamp": "2026-11-28T21:21:00.906462Z",
+      "anomaly": "correlated_routing_event",
+      "probe_id": "6503",
+      "target": "94.136.2.190",
+      "metric": "correlation",
+      "value": null,
+      "threshold": null,
+      "units": "",
+      "severity": "warning",
+      "probe_country": "AU",
+      "description": "Latency spike likely caused by route change detected on the same probe",
+      "correlated_anomalies": [
+        "latency_spike",
+        "route_change"
+      ],
+      "bin_index": 0,
+      "bin_timestamp": "2026-11-28T15:14:40Z"
+    },
+    "jitter_spike": {
+      "timestamp": "2026-11-28T21:21:00.906462Z",
+      "anomaly": "jitter_spike",
+      "probe_id": "6548",
+      "target": "94.136.2.190",
+      "metric": "ping_jitter_ms",
+      "value": 71.84498056020098,
+      "threshold": 15.0,
+      "units": "ms",
+      "severity": "warning",
+      "probe_country": "DE",
+      "bin_index": 0,
+      "bin_timestamp": "2026-11-28T15:14:40Z"
+    },
+    "latency_spike": {
+      "timestamp": "2026-11-28T21:21:00.906462Z",
+      "anomaly": "latency_spike",
+      "probe_id": "6349",
+      "target": "94.136.2.190",
+      "metric": "ping_rtt_ms",
+      "value": 250.01,
+      "threshold": 250.0,
+      "units": "ms",
+      "severity": "warning",
+      "probe_country": "BR",
+      "bin_index": 0,
+      "bin_timestamp": "2026-11-28T15:14:40Z"
+    }
+  },
+  "extracted_replay_trace": {
+    "trace_file": "sdn_testbed\\traces\\ripe_atlas_replay_trace.json",
+    "probe_id": 6420,
+    "probe_country": "MX",
+    "sample_count": 12,
+    "min_rtt_ms": 163.36,
+    "max_rtt_ms": 174.64,
+    "mean_rtt_ms": 166.64
+  },
+  "bin_summaries": [
+    {
+      "bin_index": 0,
+      "bin_timestamp": "2026-11-28T15:14:40Z",
+      "ping_probes": 119,
+      "traceroute_probes": 119,
+      "event_count": 70,
+      "by_type": {
+        "outlier_probe_latency": 24,
+        "outlier_probe_loss": 1,
+        "latency_spike": 3,
+        "packet_loss": 1,
+        "unreachable_host": 1,
+        "jitter_spike": 1,
+        "geo_anomaly": 20,
+        "route_change": 18,
+        "correlated_routing_event": 1
+      }
+    },
+    {
+      "bin_index": 1,
+      "bin_timestamp": "2026-11-28T15:44:40Z",
+      "ping_probes": 119,
+      "traceroute_probes": 119,
+      "event_count": 71,
+      "by_type": {
+        "outlier_probe_latency": 25,
+        "outlier_probe_loss": 2,
+        "latency_spike": 2,
+        "packet_loss": 1,
+        "unreachable_host": 1,
+        "geo_anomaly": 20,
+        "route_change": 12,
+        "path_flapping": 7,
+        "correlated_routing_event": 1
+      }
+    },
+    {
+      "bin_index": 2,
+      "bin_timestamp": "2026-11-28T16:14:40Z",
+      "ping_probes": 119,
+      "traceroute_probes": 119,
+      "event_count": 77,
+      "by_type": {
+        "outlier_probe_latency": 25,
+        "outlier_probe_loss": 2,
+        "packet_loss": 2,
+        "latency_spike": 3,
+        "unreachable_host": 1,
+        "jitter_spike": 1,
+        "geo_anomaly": 20,
+        "route_change": 15,
+        "path_flapping": 7,
+        "correlated_routing_event": 1
+      }
+    },
+    {
+      "bin_index": 3,
+      "bin_timestamp": "2026-11-28T16:44:40Z",
+      "ping_probes": 120,
+      "traceroute_probes": 120,
+      "event_count": 73,
+      "by_type": {
+        "outlier_probe_latency": 25,
+        "outlier_probe_loss": 1,
+        "latency_spike": 3,
+        "packet_loss": 1,
+        "unreachable_host": 1,
+        "geo_anomaly": 21,
+        "route_change": 13,
+        "path_flapping": 8
+      }
+    },
+    {
+      "bin_index": 4,
+      "bin_timestamp": "2026-11-28T17:14:40Z",
+      "ping_probes": 120,
+      "traceroute_probes": 120,
+      "event_count": 88,
+      "by_type": {
+        "outlier_probe_latency": 25,
+        "outlier_probe_loss": 2,
+        "jitter_spike": 1,
+        "latency_spike": 3,
+        "packet_loss": 2,
+        "unreachable_host": 1,
+        "geo_anomaly": 21,
+        "route_change": 19,
+        "path_flapping": 13,
+        "correlated_routing_event": 1
+      }
+    },
+    {
+      "bin_index": 5,
+      "bin_timestamp": "2026-11-28T17:44:40Z",
+      "ping_probes": 120,
+      "traceroute_probes": 120,
+      "event_count": 85,
+      "by_type": {
+        "outlier_probe_latency": 25,
+        "outlier_probe_loss": 1,
+        "latency_spike": 3,
+        "jitter_spike": 1,
+        "packet_loss": 1,
+        "unreachable_host": 1,
+        "geo_anomaly": 20,
+        "route_change": 19,
+        "path_flapping": 13,
+        "correlated_routing_event": 1
+      }
+    },
+    {
+      "bin_index": 6,
+      "bin_timestamp": "2026-11-28T18:14:40Z",
+      "ping_probes": 120,
+      "traceroute_probes": 120,
+      "event_count": 78,
+      "by_type": {
+        "outlier_probe_latency": 25,
+        "outlier_probe_loss": 1,
+        "jitter_spike": 1,
+        "latency_spike": 2,
+        "packet_loss": 1,
+        "unreachable_host": 1,
+        "geo_anomaly": 21,
+        "route_change": 17,
+        "path_flapping": 9
+      }
+    },
+    {
+      "bin_index": 7,
+      "bin_timestamp": "2026-11-28T18:44:40Z",
+      "ping_probes": 120,
+      "traceroute_probes": 119,
+      "event_count": 82,
+      "by_type": {
+        "outlier_probe_latency": 25,
+        "outlier_probe_loss": 1,
+        "jitter_spike": 1,
+        "latency_spike": 2,
+        "packet_loss": 1,
+        "unreachable_host": 1,
+        "geo_anomaly": 21,
+        "route_change": 19,
+        "path_flapping": 10,
+        "correlated_routing_event": 1
+      }
+    },
+    {
+      "bin_index": 8,
+      "bin_timestamp": "2026-11-28T19:14:40Z",
+      "ping_probes": 119,
+      "traceroute_probes": 119,
+      "event_count": 83,
+      "by_type": {
+        "outlier_probe_latency": 24,
+        "outlier_probe_loss": 1,
+        "latency_spike": 3,
+        "jitter_spike": 2,
+        "packet_loss": 1,
+        "unreachable_host": 1,
+        "geo_anomaly": 19,
+        "route_change": 20,
+        "path_flapping": 12
+      }
+    },
+    {
+      "bin_index": 9,
+      "bin_timestamp": "2026-11-28T19:44:40Z",
+      "ping_probes": 119,
+      "traceroute_probes": 119,
+      "event_count": 79,
+      "by_type": {
+        "outlier_probe_latency": 24,
+        "outlier_probe_loss": 2,
+        "jitter_spike": 3,
+        "latency_spike": 3,
+        "packet_loss": 2,
+        "unreachable_host": 1,
+        "geo_anomaly": 20,
+        "route_change": 17,
+        "path_flapping": 6,
+        "correlated_routing_event": 1
+      }
+    },
+    {
+      "bin_index": 10,
+      "bin_timestamp": "2026-11-28T20:14:40Z",
+      "ping_probes": 119,
+      "traceroute_probes": 119,
+      "event_count": 78,
+      "by_type": {
+        "outlier_probe_latency": 24,
+        "outlier_probe_loss": 2,
+        "jitter_spike": 1,
+        "packet_loss": 2,
+        "latency_spike": 2,
+        "unreachable_host": 1,
+        "geo_anomaly": 20,
+        "route_change": 17,
+        "path_flapping": 7,
+        "correlated_routing_event": 2
+      }
+    },
+    {
+      "bin_index": 11,
+      "bin_timestamp": "2026-11-28T20:44:40Z",
+      "ping_probes": 119,
+      "traceroute_probes": 119,
+      "event_count": 74,
+      "by_type": {
+        "outlier_probe_latency": 24,
+        "outlier_probe_loss": 1,
+        "latency_spike": 3,
+        "packet_loss": 1,
+        "unreachable_host": 1,
+        "geo_anomaly": 20,
+        "route_change": 15,
+        "path_flapping": 8,
+        "correlated_routing_event": 1
+      }
+    }
+  ]
+}

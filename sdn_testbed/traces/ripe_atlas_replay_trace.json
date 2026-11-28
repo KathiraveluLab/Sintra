@@ -1,0 +1,122 @@
+{
+  "measurement_id": 10548144,
+  "measurement_type": "ping",
+  "target": "94.136.2.190",
+  "target_fqdn": "at-vie-as48943.anchors.atlas.ripe.net",
+  "source_description": "Real RIPE Atlas ping series from Probe 6420 (MX) to anchor at-vie-as48943.anchors.atlas.ripe.net (94.136.2.190)",
+  "results": [
+    {
+      "measurement_type": "ping",
+      "measurement_id": 10548144,
+      "probe_id": "6420",
+      "probe_country": "MX",
+      "target_address": "94.136.2.190",
+      "samples": [
+        {
+          "timestamp": 1795887393,
+          "avg_rtt": 164.66,
+          "min_rtt": 164.12,
+          "max_rtt": 165.39,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795887628,
+          "avg_rtt": 163.86,
+          "min_rtt": 163.19,
+          "max_rtt": 164.92,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795887875,
+          "avg_rtt": 164.32,
+          "min_rtt": 163.99,
+          "max_rtt": 164.53,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795888118,
+          "avg_rtt": 164.27,
+          "min_rtt": 163.59,
+          "max_rtt": 165.43,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795888350,
+          "avg_rtt": 163.36,
+          "min_rtt": 163.27,
+          "max_rtt": 163.41,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795888587,
+          "avg_rtt": 165.34,
+          "min_rtt": 165.22,
+          "max_rtt": 165.51,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795888832,
+          "avg_rtt": 165.69,
+          "min_rtt": 165.21,
+          "max_rtt": 166.17,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795889072,
+          "avg_rtt": 173.15,
+          "min_rtt": 171.46,
+          "max_rtt": 175.66,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795889316,
+          "avg_rtt": 167.18,
+          "min_rtt": 166.59,
+          "max_rtt": 167.53,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795889547,
+          "avg_rtt": 166.21,
+          "min_rtt": 165.86,
+          "max_rtt": 166.56,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795889788,
+          "avg_rtt": 166.96,
+          "min_rtt": 166.02,
+          "max_rtt": 167.72,
+          "packet_loss_percentage": 0.0
+        },
+        {
+          "timestamp": 1795890025,
+          "avg_rtt": 174.64,
+          "min_rtt": 174.64,
+          "max_rtt": 174.64,
+          "packet_loss_percentage": 50.0
+        }
+      ],
+      "latency_stats": {
+        "rtts": [
+          164.66,
+          163.86,
+          164.32,
+          164.27,
+          163.36,
+          165.34,
+          165.69,
+          173.15,
+          167.18,
+          166.21,
+          166.96,
+          174.64
+        ],
+        "avg": 166.64,
+        "min": 163.36,
+        "max": 174.64
+      },
+      "packet_loss_percentage": 4.17
+    }
+  ]
+}
