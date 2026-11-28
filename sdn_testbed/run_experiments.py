@@ -569,6 +569,43 @@ def run_single_trial(
     return summary
 
 
+def _resolve_writable_dir(primary: Path) -> Path:
+    """Return `primary` if writable, else fall back to /tmp so results are never lost."""
+    try:
+        primary.mkdir(parents=True, exist_ok=True)
+        probe = primary / ".write_probe"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink(missing_ok=True)
+        return primary
+    except OSError as exc:
+        fallback = Path(tempfile.gettempdir()) / "sintra_results_fallback"
+        fallback.mkdir(parents=True, exist_ok=True)
+        print(f"[WARN] Output dir '{primary}' unavailable ({exc}); saving safely to '{fallback}'.")
+        return fallback
+
+
+def _save_csv_safe(rows: List[Dict[str, Any]], out_dir: Path, filename: str, exclude_keys: Tuple[str, ...] = ()) -> Optional[Path]:
+    if not rows:
+        return None
+    target_dir = _resolve_writable_dir(out_dir)
+    path = target_dir / filename
+    fields = [k for k in rows[0].keys() if k not in exclude_keys]
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fields)
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({k: row.get(k) for k in fields})
+        f.flush()
+    return path
+
+
+def _save_json_safe(data: Any, out_dir: Path, filename: str) -> Path:
+    target_dir = _resolve_writable_dir(out_dir)
+    path = target_dir / filename
+    path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    return path
+
+
 def run_ablation_suite(
     mode: str,
     rest_base_url: str,
@@ -605,6 +642,8 @@ def run_ablation_suite(
             row = {k: v for k, v in res.items() if k not in ("records", "udp_intervals")}
             row["ablation_group"] = "damping_oscillation"
             ablation_rows.append(row)
+            _save_csv_safe(ablation_rows, output_dir, f"sdn_{mode}_ablation.csv")
+            _save_json_safe(ablation_rows, output_dir, f"sdn_{mode}_ablation_summary.json")
             print(
                 f"[ablation:{mode}] oscillating | K={k_val} tau={tau_val:4.1f}s | t{t} | "
                 f"impaired_rtt={row['mean_impaired_rtt_ms']}ms | switches={row['switchover_count']} | "
@@ -630,21 +669,14 @@ def run_ablation_suite(
             row = {k: v for k, v in res.items() if k not in ("records", "udp_intervals")}
             row["ablation_group"] = "decay_recovery"
             ablation_rows.append(row)
+            _save_csv_safe(ablation_rows, output_dir, f"sdn_{mode}_ablation.csv")
+            _save_json_safe(ablation_rows, output_dir, f"sdn_{mode}_ablation_summary.json")
             print(
                 f"[ablation:{mode}] cascading   | T1/2={hl_val:4.1f}s | t{t} | "
                 f"impaired_rtt={row['mean_impaired_rtt_ms']}ms | switches={row['switchover_count']} | "
                 f"paths={row['paths_visited']}"
             )
 
-    if ablation_rows:
-        csv_path = output_dir / f"sdn_{mode}_ablation.csv"
-        with open(csv_path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=list(ablation_rows[0].keys()))
-            writer.writeheader()
-            writer.writerows(ablation_rows)
-        (output_dir / f"sdn_{mode}_ablation_summary.json").write_text(
-            json.dumps(ablation_rows, indent=2), encoding="utf-8"
-        )
     return ablation_rows
 
 
@@ -820,9 +852,10 @@ def main() -> None:
     all_summaries: List[Dict[str, Any]] = []
     all_records: List[Dict[str, Any]] = []
     udp_summaries: List[Dict[str, Any]] = []
+    prefix = f"sdn_{args.mode}_journal" if args.suite == "journal" else f"sdn_{args.mode}"
 
     try:
-        # Part 1: Main scenarios
+        # Part 1: Main scenarios (checkpointed to disk after every single trial)
         for scenario_name in scenarios_to_run:
             for policy in policies_to_run:
                 # For oscillating_flapping, use cooldown=5.0s for sintra so damping clearly spans multi-step bursts
@@ -847,6 +880,8 @@ def main() -> None:
                     all_records.extend(res["records"])
                     summary = {k: v for k, v in res.items() if k != "records"}
                     all_summaries.append(summary)
+                    _save_csv_safe(all_records, out_dir, f"{prefix}_records.csv")
+                    _save_json_safe(all_summaries, out_dir, f"{prefix}_summary.json")
                     print(
                         f"[{args.mode}] {scenario_name:20s} | {policy:9s} | trial {trial} | "
                         f"impaired_rtt={summary['mean_impaired_rtt_ms']}ms | "
@@ -879,6 +914,10 @@ def main() -> None:
                         )
                         usum = {k: v for k, v in res.items() if k != "records"}
                         udp_summaries.append(usum)
+                        _save_json_safe(udp_summaries, out_dir, f"sdn_{args.mode}_udp_summary.json")
+                        _save_csv_safe(
+                            udp_summaries, out_dir, f"sdn_{args.mode}_udp.csv", exclude_keys=("udp_intervals",)
+                        )
                         print(
                             f"[udp:mininet] {scenario_name:20s} | {policy:9s} | t{trial} | "
                             f"mbps={usum.get('udp_throughput_mbps')} | "
@@ -904,28 +943,16 @@ def main() -> None:
         if sim_server is not None:
             sim_server.stop()
 
-    prefix = f"sdn_{args.mode}_journal" if args.suite == "journal" else f"sdn_{args.mode}"
+    safe_dir = _resolve_writable_dir(out_dir)
     if all_records:
-        csv_path = out_dir / f"{prefix}_records.csv"
-        with open(csv_path, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=list(all_records[0].keys()))
-            writer.writeheader()
-            writer.writerows(all_records)
-        summary_path = out_dir / f"{prefix}_summary.json"
-        summary_path.write_text(json.dumps(all_summaries, indent=2), encoding="utf-8")
-        plots = plot_experiment_results(all_records, out_dir / "plots", args.mode, policies=policies_to_run)
+        csv_path = _save_csv_safe(all_records, safe_dir, f"{prefix}_records.csv")
+        summary_path = _save_json_safe(all_summaries, safe_dir, f"{prefix}_summary.json")
+        plots = plot_experiment_results(all_records, safe_dir / "plots", args.mode, policies=policies_to_run)
         print(f"Saved CSV ({csv_path}), summary ({summary_path}), and {len(plots)} plot(s).")
 
     if udp_summaries:
-        udp_json = out_dir / f"sdn_{args.mode}_udp_summary.json"
-        udp_json.write_text(json.dumps(udp_summaries, indent=2), encoding="utf-8")
-        udp_csv = out_dir / f"sdn_{args.mode}_udp.csv"
-        flat_fields = [k for k in udp_summaries[0].keys() if k != "udp_intervals"]
-        with open(udp_csv, "w", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(f, fieldnames=flat_fields)
-            writer.writeheader()
-            for row in udp_summaries:
-                writer.writerow({k: row.get(k) for k in flat_fields})
+        udp_json = _save_json_safe(udp_summaries, safe_dir, f"sdn_{args.mode}_udp_summary.json")
+        udp_csv = _save_csv_safe(udp_summaries, safe_dir, f"sdn_{args.mode}_udp.csv", exclude_keys=("udp_intervals",))
         print(f"Saved UDP QoE benchmark ({udp_csv} and {udp_json}).")
 
 
