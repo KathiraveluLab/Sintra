@@ -1,0 +1,40 @@
+mode,scenario,policy,trial,hysteresis_k,cooldown_s,decay_half_life_s,switchover_count,paths_visited,reaction_steps,mean_impaired_rtt_ms,p95_impaired_rtt_ms,mean_overall_rtt_ms,mean_impaired_loss_pct,mean_impaired_jitter_ms,mean_detect_ms,mean_dispatch_ms,mean_compute_ms,mean_rule_install_ms,ablation_group
+mininet,oscillating_flapping,sintra,1,1,0.0,0.8,6,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),0,119.08,201.0,55.3,0.0,0.09,1.351,9.409,0.085,3.131,damping_oscillation
+mininet,oscillating_flapping,sintra,2,1,0.0,0.8,6,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),0,118.94,201.0,55.98,0.0,0.16,1.032,8.254,0.086,2.403,damping_oscillation
+mininet,oscillating_flapping,sintra,3,1,0.0,0.8,6,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),0,119.03,201.0,55.24,0.0,0.07,1.084,9.839,0.097,3.537,damping_oscillation
+mininet,oscillating_flapping,sintra,1,1,2.0,0.8,4,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),0,146.36,201.0,61.82,0.0,0.07,1.044,7.514,0.074,2.672,damping_oscillation
+mininet,oscillating_flapping,sintra,2,1,2.0,0.8,4,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),0,146.28,201.0,61.76,0.0,0.14,1.098,8.555,0.074,2.576,damping_oscillation
+mininet,oscillating_flapping,sintra,3,1,2.0,0.8,4,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),0,146.37,201.0,61.79,0.0,0.04,1.058,7.392,0.075,2.328,damping_oscillation
+mininet,oscillating_flapping,sintra,1,1,5.0,0.8,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),0,118.96,201.0,51.94,0.0,0.08,1.072,6.374,0.06,1.686,damping_oscillation
+mininet,oscillating_flapping,sintra,2,1,5.0,0.8,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),0,118.97,201.0,51.98,0.0,0.16,1.011,5.59,0.06,1.798,damping_oscillation
+mininet,oscillating_flapping,sintra,3,1,5.0,0.8,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),0,119.05,201.0,51.95,0.0,0.2,1.157,5.573,0.076,1.662,damping_oscillation
+mininet,oscillating_flapping,sintra,1,1,15.0,0.8,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),0,64.4,160.04,42.02,0.0,0.28,0.958,5.968,0.088,2.337,damping_oscillation
+mininet,oscillating_flapping,sintra,2,1,15.0,0.8,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),0,64.42,160.06,42.07,0.0,0.12,1.131,6.546,0.129,2.324,damping_oscillation
+mininet,oscillating_flapping,sintra,3,1,15.0,0.8,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),0,64.41,160.05,42.1,0.0,0.11,1.211,13.141,0.115,4.937,damping_oscillation
+mininet,oscillating_flapping,sintra,1,2,0.0,0.8,4,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),1,173.51,201.0,70.73,0.0,0.22,1.046,7.114,0.107,3.016,damping_oscillation
+mininet,oscillating_flapping,sintra,2,2,0.0,0.8,4,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),1,173.69,201.0,70.83,0.0,0.04,1.1,9.261,0.084,3.357,damping_oscillation
+mininet,oscillating_flapping,sintra,3,2,0.0,0.8,4,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),1,173.67,201.0,70.86,0.0,0.02,1.073,8.444,0.106,3.161,damping_oscillation
+mininet,oscillating_flapping,sintra,1,2,2.0,0.8,4,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),1,173.68,201.0,70.79,0.0,0.02,1.145,8.484,0.074,3.005,damping_oscillation
+mininet,oscillating_flapping,sintra,2,2,2.0,0.8,4,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),1,173.69,201.0,70.75,0.0,0.03,0.908,8.639,0.087,3.249,damping_oscillation
+mininet,oscillating_flapping,sintra,3,2,2.0,0.8,4,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),1,173.66,201.0,70.75,0.0,0.1,1.175,8.757,0.09,3.08,damping_oscillation
+mininet,oscillating_flapping,sintra,1,2,5.0,0.8,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),1,146.33,201.0,60.95,0.0,0.05,1.124,5.709,0.062,1.776,damping_oscillation
+mininet,oscillating_flapping,sintra,2,2,5.0,0.8,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),1,146.43,201.15,61.01,0.0,0.1,1.109,7.015,0.06,2.502,damping_oscillation
+mininet,oscillating_flapping,sintra,3,2,5.0,0.8,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path A (s1-s2-s5),1,146.38,201.0,61.04,0.0,0.03,1.067,6.344,0.066,2.242,damping_oscillation
+mininet,oscillating_flapping,sintra,1,2,15.0,0.8,1,Path A (s1-s2-s5) -> Path B (s1-s3-s5),1,91.67,201.0,50.15,0.0,0.12,1.113,5.019,0.05,1.887,damping_oscillation
+mininet,oscillating_flapping,sintra,2,2,15.0,0.8,1,Path A (s1-s2-s5) -> Path B (s1-s3-s5),1,91.65,200.95,50.21,0.0,0.24,1.097,7.029,0.082,2.409,damping_oscillation
+mininet,oscillating_flapping,sintra,3,2,15.0,0.8,1,Path A (s1-s2-s5) -> Path B (s1-s3-s5),1,91.66,201.0,50.26,0.0,0.12,1.064,9.508,0.1,4.02,damping_oscillation
+mininet,oscillating_flapping,sintra,1,3,5.0,0.8,0,Path A (s1-s2-s5),,201.0,201.0,74.97,0.0,0.0,1.162,0.0,0.0,0.0,damping_oscillation
+mininet,oscillating_flapping,sintra,2,3,5.0,0.8,0,Path A (s1-s2-s5),,201.0,201.0,74.9,0.0,0.0,0.982,0.0,0.0,0.0,damping_oscillation
+mininet,oscillating_flapping,sintra,3,3,5.0,0.8,0,Path A (s1-s2-s5),,201.0,201.0,74.94,0.0,0.0,1.035,0.0,0.0,0.0,damping_oscillation
+mininet,cascading_recovery,sintra,1,1,2.0,2.0,3,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path C (s1-s4-s6-s5) -> Path A (s1-s2-s5),0,118.05,240.8,58.31,0.0,0.23,1.18,7.967,0.077,2.568,decay_recovery
+mininet,cascading_recovery,sintra,2,1,2.0,2.0,3,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path C (s1-s4-s6-s5) -> Path A (s1-s2-s5),0,117.99,240.8,58.26,0.0,0.23,1.146,7.478,0.071,2.407,decay_recovery
+mininet,cascading_recovery,sintra,3,1,2.0,2.0,3,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path C (s1-s4-s6-s5) -> Path A (s1-s2-s5),0,118.07,240.8,58.37,0.0,0.27,1.054,5.986,0.076,1.907,decay_recovery
+mininet,cascading_recovery,sintra,1,1,2.0,6.0,3,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path C (s1-s4-s6-s5) -> Path A (s1-s2-s5),0,84.93,240.8,54.88,0.0,0.28,1.053,9.578,0.126,4.05,decay_recovery
+mininet,cascading_recovery,sintra,2,1,2.0,6.0,3,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path C (s1-s4-s6-s5) -> Path A (s1-s2-s5),0,84.85,240.8,54.82,0.0,0.28,1.139,6.501,0.068,2.641,decay_recovery
+mininet,cascading_recovery,sintra,3,1,2.0,6.0,3,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path C (s1-s4-s6-s5) -> Path A (s1-s2-s5),0,84.84,240.8,54.81,0.0,0.29,0.997,8.518,0.087,3.757,decay_recovery
+mininet,cascading_recovery,sintra,1,1,2.0,15.0,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path C (s1-s4-s6-s5),0,85.02,240.8,61.58,0.0,0.26,1.172,10.093,0.096,3.562,decay_recovery
+mininet,cascading_recovery,sintra,2,1,2.0,15.0,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path C (s1-s4-s6-s5),0,84.98,240.8,61.55,0.0,0.27,1.21,11.947,0.126,4.803,decay_recovery
+mininet,cascading_recovery,sintra,3,1,2.0,15.0,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path C (s1-s4-s6-s5),0,84.83,240.8,61.45,0.0,0.27,1.065,10.892,0.09,3.631,decay_recovery
+mininet,cascading_recovery,sintra,1,1,2.0,45.0,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path C (s1-s4-s6-s5),0,84.83,240.8,61.42,0.0,0.31,1.057,8.47,0.084,3.205,decay_recovery
+mininet,cascading_recovery,sintra,2,1,2.0,45.0,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path C (s1-s4-s6-s5),0,84.94,240.8,61.54,0.0,0.27,1.033,9.346,0.101,4.191,decay_recovery
+mininet,cascading_recovery,sintra,3,1,2.0,45.0,2,Path A (s1-s2-s5) -> Path B (s1-s3-s5) -> Path C (s1-s4-s6-s5),0,84.85,240.8,61.52,0.0,0.23,1.088,8.005,0.083,2.882,decay_recovery
