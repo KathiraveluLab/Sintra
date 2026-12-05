@@ -1,7 +1,7 @@
 ripe.atlas.cousteau>=2.3.1
 PyYAML>=6.0.4
 python-dotenv>=1.2.4
-requests>=2.31.0
+requests>=2.34.2
 numpy>=1.26.0
 pandas>=3.1.2
 matplotlib>=3.11.2
