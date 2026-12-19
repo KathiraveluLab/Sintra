@@ -1,5 +1,5 @@
 ripe.atlas.cousteau>=2.3.1
-PyYAML>=6.0.4
+PyYAML>=6.0.5
 python-dotenv>=1.2.4
 requests>=2.34.2
 numpy>=2.5.5
